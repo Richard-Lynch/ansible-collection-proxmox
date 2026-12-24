@@ -4,7 +4,7 @@
 # Included twice (bundled / patched), so the role reports a genuine comparison. `_probe_tag`
 # selects which facts get written; `_probe_dir` is the LIBVA_DRIVERS_PATH to test.
 
-- name: "Probe vainfo via {{ _probe_dir }} ({{ _probe_tag }})"
+- name: "Probe vainfo via {{ _probe_dir ~ ' (' ~ _probe_tag ~ ')' }}"
   # Targets the GPU's OWN render node, resolved earlier from its PCI address. Probing renderD128
   # would exercise the working iGPU and report a completely broken Arc as healthy.
   #

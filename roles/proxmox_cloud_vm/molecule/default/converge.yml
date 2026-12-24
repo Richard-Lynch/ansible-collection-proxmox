@@ -55,7 +55,7 @@
         - {id: image-moving-alias, expect: not under current/latest/daily, over: {proxmox_cloud_vm_image: {url: "https://cloud-images.ubuntu.com/releases/noble/current/x.img", sha256: "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94"}}}
         - {id: image-short-sum, expect: 64-hex sha256, over: {proxmox_cloud_vm_image: {url: "https://x/y/z.img", sha256: "abc"}}}
         - {id: image-http, expect: 64-hex sha256, over: {proxmox_cloud_vm_image: {url: "http://x/y/z.img", sha256: "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94"}}}
-        - {id: private-key, expect: not a public key line, over: {proxmox_cloud_vm_ssh_public_key: "-----BEGIN OPENSSH PRIVATE KEY-----"}}
+        - {id: private-key, expect: not a public key line, over: {proxmox_cloud_vm_ssh_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5 OPENSSH PRIVATE KEY"}}
         - {id: image-dir-shell, expect: absolute path, over: {proxmox_cloud_vm_image_dir: "/tmp;rm -rf /"}}
       loop_control:
         label: "{{ item.id }}"

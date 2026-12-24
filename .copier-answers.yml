@@ -1,0 +1,12 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v2.1.0-61-gaba2abd
+_src_path: gh:Richard-Lynch/template-core
+codeowners: '@Richard-Lynch'
+collection_name: proxmox
+description: 'Proxmox VE roles: guests from templates, LXC drift and convergence,
+    storage, backups, firewall and API access.'
+galaxy_namespace: richard_lynch
+project_name: ansible-collection-proxmox
+repo_owner: Richard-Lynch
+stacks:
+- ansible

@@ -2,7 +2,7 @@
 - name: Apply roles defaults
   ansible.builtin.include_tasks: set_vars.yml
 
-- name: Ensure VM is cloned from tempate
+- name: Ensure VM is cloned from template
   ansible.builtin.include_tasks: clone.yml
 
 - name: Verify the SSH connection work can be established

@@ -4,7 +4,7 @@
 # Included twice (before/after installing), so the role reports a comparison rather than a claim.
 # `_probe_when` selects which set of facts to write.
 
-- name: "Probe vainfo on {{ _va_node }} ({{ _probe_when }})"
+- name: "Probe vainfo on {{ _va_node ~ ' (' ~ _probe_when ~ ')' }}"
   # Deliberately targets the GPU's own node, resolved earlier from its PCI address. Probing
   # /dev/dri/renderD128 would test whatever device happens to be first — on a host with an integrated GPU
   # and a discrete Arc that is often the iGPU, which works and would mask a broken Arc.
