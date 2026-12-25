@@ -1,14 +1,14 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
 _commit: v2.4.0
 _src_path: gh:Richard-Lynch/template-core
-admin_bypass: true
-codeowners: '@Richard-Lynch'
+admin_bypass: false
+codeowners: '@code-is-magic/maintainers'
 collection_name: proxmox
 description: 'Proxmox VE roles: guests from templates, LXC drift and convergence,
     storage, backups, firewall and API access.'
 galaxy_namespace: richard_lynch
 project_name: ansible-collection-proxmox
-release_app_id: 5584015
+release_app_id: 6379546
 repo_owner: Richard-Lynch
 stacks:
 - ansible
