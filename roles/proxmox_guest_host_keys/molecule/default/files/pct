@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Stand-in for pct: containers 101 to 112 of the fixture node. Every call is logged, so the scenario can
+# prove what was asked. Containers 105 and up are hostile or broken guests.
+echo "$*" >> "${0%/*}/../calls"
+key='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGU0NAD8uPRmnkKPlzIpSnHSCs9KE05Uxwca1+8Sz/FC'
+case "$1 $2" in
+  "status 103") echo 'status: stopped' ;;
+  "status 10"[1-9] | "status 11"[0-2]) echo 'status: running' ;;
+  "status "*) echo "Configuration file 'nodes/pve/lxc/$2.conf' does not exist" >&2; exit 2 ;;
+  "exec 101") echo "$key root@guest-a.example"; echo 'a locale warning' >&2 ;;
+  "exec 102") echo "$key" ;;
+  "exec 104") echo 'cat: /etc/ssh/ssh_host_ed25519_key.pub: No such file or directory' >&2; exit 1 ;;
+  "exec 105") printf '%s\n192.0.2.99 %s\n' "$key" "$key" ;;
+  "exec 106") echo "ssh-rsa ${key#* }" ;;
+  "exec 107") echo "@cert-authority * $key" ;;
+  "exec 108") yes "$key" ;; # never ends
+  "exec 109") echo "$key"; exit 1 ;;
+  "exec 110") trap '' TERM; echo "$key"; while :; do sleep 1; done ;; # ends only when killed
+  "exec 111") echo "$key"; setsid sleep 60 & ;; # pct ends, and what it left holds the output open
+  "exec 112") printf '%s \377\n' "$key" ;; # not UTF-8
+  *) exit 1 ;;
+esac

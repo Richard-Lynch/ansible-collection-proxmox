@@ -75,6 +75,7 @@ plugins/filter/dpl_lxc_netif_with_live_hwaddr.yml
 plugins/filter/dpl_lxc_update_netif.yml
 plugins/filter/get_best_proxmox_ip.py
 plugins/filter/lxc_config_drift.py
+plugins/filter/ssh_ed25519_host_key.py
 project.mk
 renovate.json
 renovate.json5
@@ -207,6 +208,19 @@ roles/proxmox_guest_firewall/tasks/_write_pmxcfs.yml
 roles/proxmox_guest_firewall/tasks/main.yml
 roles/proxmox_guest_firewall/templates/cluster.fw.j2
 roles/proxmox_guest_firewall/templates/guest.fw.j2
+roles/proxmox_guest_host_keys/README.md
+roles/proxmox_guest_host_keys/defaults/main.yml
+roles/proxmox_guest_host_keys/meta/argument_specs.py
+roles/proxmox_guest_host_keys/meta/argument_specs.yml
+roles/proxmox_guest_host_keys/meta/main.yml
+roles/proxmox_guest_host_keys/molecule/default/converge.yml
+roles/proxmox_guest_host_keys/molecule/default/files/pct
+roles/proxmox_guest_host_keys/molecule/default/molecule.yml
+roles/proxmox_guest_host_keys/molecule/default/refused.yml
+roles/proxmox_guest_host_keys/molecule/default/verify.yml
+roles/proxmox_guest_host_keys/tasks/_argspec_guards.yml
+roles/proxmox_guest_host_keys/tasks/_resolve_defaults.yml
+roles/proxmox_guest_host_keys/tasks/main.yml
 roles/proxmox_iso_download/README.md
 roles/proxmox_iso_download/defaults/main.yml
 roles/proxmox_iso_download/meta/main.yml
@@ -313,6 +327,7 @@ tests/sanity/ignore-2.20.txt
 tests/sanity/ignore-2.21.txt
 tests/unit/test_get_best_proxmox_ip.py
 tests/unit/test_lxc_config_drift.py
+tests/unit/test_ssh_ed25519_host_key.py
 tools/PURPOSE.md
 tools/dev.py
 typos.base.toml
