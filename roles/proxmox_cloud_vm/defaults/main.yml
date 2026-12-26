@@ -19,6 +19,17 @@ proxmox_cloud_vm_storage__default: local-lvm
 # Bridge the NIC attaches to.
 proxmox_cloud_vm_bridge__default: vmbr0
 
+# A fixed IPv4 address with its prefix length, such as 192.0.2.10/24, that no
+# other machine has. Empty: DHCP. Applied when the VM is created, like the next two.
+proxmox_cloud_vm_address__default: ''
+
+# The IPv4 gateway. Needed with a fixed address, refused without one.
+proxmox_cloud_vm_gateway__default: ''
+
+# IPv4 addresses of the name servers. Empty: DHCP's, or the node's own with a
+# fixed address.
+proxmox_cloud_vm_name_servers__default: []
+
 # Proxmox tags.
 proxmox_cloud_vm_tags__default:
   - ansible

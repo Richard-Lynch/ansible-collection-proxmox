@@ -15,6 +15,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 - Role `proxmox_guest_host_keys`: reads the public ed25519 SSH host key of each of a node's containers with `pct exec`, and returns its fingerprint and `known_hosts` lines. Read-only, also in check mode. A guest that is stopped, unknown or without such a key fails the role by name, and so does an answer that is anything but one key. VMs are refused.
 - `ssh_ed25519_host_key` filter: the one ed25519 public key in an untrusted text, without its comment and with its fingerprint, or none.
+- `proxmox_cloud_vm`: `proxmox_cloud_vm_address`, `_gateway` and `_name_servers` give a new VM a fixed IPv4 address. Without them it uses DHCP, as before.
 
 ## [1.3.0] — 2026-11-07
 

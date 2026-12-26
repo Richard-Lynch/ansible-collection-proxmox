@@ -81,6 +81,28 @@ argument_specs = ArgumentSpecs(
                         "VLAN tag on the NIC. Required: an untagged guest lands on the wrong network."
                     ],
                 ),
+                "proxmox_cloud_vm_address": OptionSpec(
+                    type="str",
+                    default="",
+                    description=[
+                        "A fixed IPv4 address with its prefix length, such as 192.0.2.10/24, that no",
+                        "other machine has. Empty: DHCP. Applied when the VM is created, like the next two.",
+                    ],
+                ),
+                "proxmox_cloud_vm_gateway": OptionSpec(
+                    type="str",
+                    default="",
+                    description=["The IPv4 gateway. Needed with a fixed address, refused without one."],
+                ),
+                "proxmox_cloud_vm_name_servers": OptionSpec(
+                    type="list",
+                    elements="str",
+                    default=[],
+                    description=[
+                        "IPv4 addresses of the name servers. Empty: DHCP's, or the node's own with a",
+                        "fixed address.",
+                    ],
+                ),
                 "proxmox_cloud_vm_tags": OptionSpec(
                     type="list", elements="str", default=["ansible"], description=["Proxmox tags."]
                 ),

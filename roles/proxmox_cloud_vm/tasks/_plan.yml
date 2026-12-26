@@ -31,7 +31,7 @@
 
 - name: The create command
   # Every value is a separate argv element, so nothing is parsed by a shell. The root disk is
-  # imported from the checksummed image; the cloud-init drive carries the user, key and DHCP.
+  # imported from the checksummed image; the cloud-init drive carries the user, key and address.
   ansible.builtin.set_fact:
     _pcv_create_argv: >-
       {{ ['qm', 'create', proxmox_cloud_vm_vmid | string,
@@ -52,9 +52,10 @@
           '--vga', 'serial0',
           '--ciuser', proxmox_cloud_vm_ci_user,
           '--sshkeys', '/run/proxmox_cloud_vm-' ~ proxmox_cloud_vm_vmid ~ '.pub',
-          '--ipconfig0', 'ip=dhcp',
+          '--ipconfig0', 'ip=' ~ (proxmox_cloud_vm_address ~ ',gw=' ~ proxmox_cloud_vm_gateway if proxmox_cloud_vm_address else 'dhcp'),
           '--cicustom', 'vendor=' ~ proxmox_cloud_vm_snippet_storage ~ ':snippets/' ~ _pcv_vendor_name,
           '--onboot', _pcv_desired.onboot | string,
           '--tags', _pcv_desired.tags,
           '--description', _pcv_desired.description or proxmox_cloud_vm_name]
+         + (['--nameserver', proxmox_cloud_vm_name_servers | join(' ')] if proxmox_cloud_vm_name_servers else [])
          + (['--startup', _pcv_desired.startup] if _pcv_desired.startup is defined else []) }}
