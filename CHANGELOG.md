@@ -11,11 +11,19 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-26
+
 ### Added
 
 - Role `proxmox_guest_host_keys`: reads the public ed25519 SSH host key of each of a node's containers with `pct exec`, and of its VMs with `qm guest exec`, and returns its fingerprint and `known_hosts` lines. Read-only, also in check mode. A guest that is stopped, unknown or without such a key fails the role by name, and so does an answer that is anything but one key.
 - `ssh_ed25519_host_key` filter: the one ed25519 public key in an untrusted text, without its comment and with its fingerprint, or none.
 - `proxmox_cloud_vm`: `proxmox_cloud_vm_address`, `_gateway` and `_name_servers` give a new VM a fixed IPv4 address. Without them it uses DHCP, as before.
+
+### Changed
+
+- Some task names in `deployment_proxmox_vm`, `intel_gpu_vaapi`, `intel_media_driver_build`, `proxmox_guest_firewall` and `proxmox_template_lxc` read differently, which matters only to `--start-at-task`.
+- The collection's home is now <https://github.com/code-is-magic/ansible-collection-proxmox>. The old address redirects.
+- CI tests ansible-core 2.21 only, no longer 2.19 and 2.20 too. `requires_ansible` is unchanged.
 
 ## [1.3.0] — 2026-11-07
 
