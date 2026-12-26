@@ -16,8 +16,9 @@ On the node, for each guest:
 1. `pct status <id>`: the role fails for a guest that is unknown there or not
    running;
 2. `pct exec <id> -- cat /etc/ssh/ssh_host_ed25519_key.pub`, and reads at most
-   1000 bytes of the answer. A guest that hangs is given up after 30 seconds, or
-   40 when it leaves a process behind that keeps the output open, and fails.
+   1000 bytes of the answer: what comes after them is never seen. A guest that
+   hangs fails after up to 35 seconds, or 40 when it leaves a process behind that
+   keeps the output open.
 
 It changes nothing on the node or in a guest, does the same in check mode, and
 reads no private key.
@@ -28,6 +29,9 @@ out by Ansible and not by the guest. Two lines, another key type or anything
 before the key fail the role, with the guest's name in the message and nothing of
 the answer. A `known_hosts` line is made of your address and that key alone.
 Nothing is returned unless every guest passed.
+
+**No secrets in `environment:`.** `pct exec` hands its environment to the command in
+the guest, so a guest can read what the play's `environment:` sets.
 
 **Containers only.** A guest with `type: vm` is refused.
 
@@ -52,7 +56,9 @@ All of it is checked before the first command runs.
 
 ## Facts set
 
-`proxmox_guest_host_keys_result`, one item per guest, in the order given:
+`proxmox_guest_host_keys_result`, one item per guest, in the order given. It is
+emptied when the role starts, so a failed call leaves no earlier result, unless
+Ansible refused the call for its argument spec before the role started.
 
 ```yaml
 - id: 101

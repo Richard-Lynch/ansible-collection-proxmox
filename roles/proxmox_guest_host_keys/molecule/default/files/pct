@@ -3,12 +3,13 @@
 # prove what was asked. Containers 105 and up are hostile or broken guests.
 echo "$*" >> "${0%/*}/../calls"
 key='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGU0NAD8uPRmnkKPlzIpSnHSCs9KE05Uxwca1+8Sz/FC'
+other='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKTku8V+EmGaaFqV3N+yxTQo+Olm7UWkpIusmwAc/K3L'
 case "$1 $2" in
   "status 103") echo 'status: stopped' ;;
   "status 10"[1-9] | "status 11"[0-2]) echo 'status: running' ;;
   "status "*) echo "Configuration file 'nodes/pve/lxc/$2.conf' does not exist" >&2; exit 2 ;;
   "exec 101") echo "$key root@guest-a.example"; echo 'a locale warning' >&2 ;;
-  "exec 102") echo "$key" ;;
+  "exec 102") echo "$other" ;;
   "exec 104") echo 'cat: /etc/ssh/ssh_host_ed25519_key.pub: No such file or directory' >&2; exit 1 ;;
   "exec 105") printf '%s\n192.0.2.99 %s\n' "$key" "$key" ;;
   "exec 106") echo "ssh-rsa ${key#* }" ;;
