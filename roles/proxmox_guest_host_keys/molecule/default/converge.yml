@@ -1,4 +1,4 @@
-# Two good guests. Molecule's idempotence step runs this again and fails if anything is `changed`.
+# Three good guests. Molecule's idempotence step runs this again and fails if anything is `changed`.
 ---
 - name: Converge
   hosts: localhost
@@ -14,16 +14,18 @@
         state: directory
         mode: "0755"
 
-    - name: Install the stand-in pct
+    - name: Install the stand-ins for pct and qm
       ansible.builtin.copy:
-        src: pct
-        dest: "{{ _scratch }}/bin/pct"
+        src: "{{ item }}"
+        dest: "{{ _scratch }}/bin/{{ item }}"
         mode: "0755"
+      loop: [pct, qm]
 
-    - name: Read two guests, one of them with two addresses
+    - name: Read two containers, one of them with two addresses, and a VM
       ansible.builtin.include_role:
         name: proxmox_guest_host_keys
       vars:
         proxmox_guest_host_keys_guests:
           - {id: 101, type: lxc, name: guest-a, addresses: [192.0.2.11, guest-a.example]}
           - {id: 102, type: lxc, name: guest-b, addresses: ["2001:db8::12"]}
+          - {id: 201, type: vm, name: guest-c, addresses: [192.0.2.21]}
