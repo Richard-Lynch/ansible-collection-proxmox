@@ -1,11 +1,11 @@
 ---
 name: tests
-purpose: The collection's unit tests and its ansible-test sanity ignores.
+purpose: The collection's unit tests, run by ansible-test.
 owner: project
 committed: true
-contents: [unit/, sanity/]
+contents: [unit/]
 ---
 
 # tests
 
-The collection's unit tests and its ansible-test sanity ignores.
+The collection's unit tests, run by ansible-test.

@@ -23,7 +23,6 @@ below are generated: `make docs-index` rewrites them, and `make lint` fails whil
 **Directories**
 
 - [`ansible/`](ansible/PURPOSE.md): The ansible stack - an Ansible collection, its checks, its make targets and its release to Galaxy.
-- [`ci/`](ci/PURPOSE.md): The script that picks which molecule scenarios a change needs.
 - [`data/`](data/PURPOSE.md): Local datasets, exports and large fixtures for this checkout.
 - [`docs/`](docs/PURPOSE.md): This project's documentation, committed and reviewed like code.
 - [`logs/`](logs/PURPOSE.md): Agent session output, run logs and scratch files for this checkout.
@@ -31,7 +30,7 @@ below are generated: `make docs-index` rewrites them, and `make lint` fails whil
 - [`meta/`](meta/PURPOSE.md): The collection's runtime metadata - the ansible-core versions it supports.
 - [`plugins/`](plugins/PURPOSE.md): The collection's plugins - filters for LXC config drift, picking a guest's address and reading an SSH host key.
 - [`roles/`](roles/PURPOSE.md): The collection's roles, one directory each.
-- [`tests/`](tests/PURPOSE.md): The collection's unit tests and its ansible-test sanity ignores.
+- [`tests/`](tests/PURPOSE.md): The collection's unit tests, run by ansible-test.
 - [`tools/`](tools/PURPOSE.md): The host bootstrap (dev.py), the one piece of behaviour copied into every repo.
 
 <!-- dk:index:end -->
