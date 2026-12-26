@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Stand-in for qm: VMs 201 to 209 of the fixture node, like pct beside it. VMs 204 and up are hostile or broken.
+echo "qm $*" >> "${0%/*}/../calls"
+key='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGU0NAD8uPRmnkKPlzIpSnHSCs9KE05Uxwca1+8Sz/FC'
+said() { printf '{\n   "exitcode" : %s,\n   "exited" : 1,\n   "out-data" : "%s"\n}\n' "$1" "$2"; }
+case "$1 $2 $3" in
+  "status 202 ") echo 'status: stopped' ;;
+  "status 20"[1-9]" ") echo 'status: running' ;;
+  "status "*) echo "Configuration file 'nodes/pve/qemu-server/$2.conf' does not exist" >&2; exit 2 ;;
+  "guest exec 201") said 0 "$key root@guest-c.example\\n" ;;
+  "guest exec 203") echo 'QEMU guest agent is not running' >&2; exit 255 ;;
+  "guest exec 204") said 1 "$key\\n" ;;
+  "guest exec 205") said 0 "$key\\n192.0.2.99 $key\\n" ;;
+  "guest exec 206") said 0 "$key $(printf 'x%.0s' {1..1000})\\n" ;; # cut, so no JSON any more
+  "guest exec 207") echo "$key" ;; # no JSON
+  "guest exec 208") printf '{\n   "exited" : 0,\n   "pid" : 1\n}\n' ;; # still running after qm's own limit
+  "guest exec 209") trap '' TERM; said 0 "$key\\n"; while :; do sleep 1; done ;; # ends only when killed
+  *) exit 1 ;;
+esac

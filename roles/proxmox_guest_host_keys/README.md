@@ -1,10 +1,10 @@
 # proxmox_guest_host_keys
 
 Reads the public ed25519 SSH host key of each of a Proxmox VE node's containers
-through the node, and returns its fingerprint and `known_hosts` lines. It
+and VMs through the node, and returns its fingerprint and `known_hosts` lines. It
 replaces typing `pct exec <id> -- ssh-keygen -lf ...` and comparing by eye.
 
-The node reads the file inside the container, so nothing on the network between
+The node reads the file inside the guest, so nothing on the network between
 you and the guest can put its own key in the answer, as it could for
 `ssh-keyscan`. What you trust instead is your SSH connection to the node: its
 own host key must already be known.
@@ -20,6 +20,10 @@ On the node, for each guest:
    hangs fails after up to 35 seconds, or 40 when it leaves a process behind that
    keeps the output open.
 
+For a VM the same with `qm status` and `qm guest exec`, which asks the QEMU guest
+agent: without a running agent the role fails. The 1000 bytes then hold the agent's
+JSON, which leaves room for a comment of about 800 characters after the key.
+
 It changes nothing on the node or in a guest, does the same in check mode, and
 reads no private key.
 
@@ -32,8 +36,6 @@ Nothing is returned unless every guest passed.
 
 **No secrets in `environment:`.** `pct exec` hands its environment to the command in
 the guest, so a guest can read what the play's `environment:` sets.
-
-**Containers only.** A guest with `type: vm` is refused.
 
 ## Inputs
 
@@ -48,7 +50,7 @@ Each guest has:
 | Key         | Meaning                                                                                   |
 | ----------- | ----------------------------------------------------------------------------------------- |
 | `id`        | Its Proxmox VE id, 100 or more.                                                           |
-| `type`      | `lxc` or `vm`.                                                                            |
+| `type`      | `lxc` or `vm`. A VM needs a running QEMU guest agent.                                     |
 | `name`      | What messages and the result call it: letters, digits, `.`, `_` and `-`.                  |
 | `addresses` | The addresses or host names ssh reaches it by, in lower case. No pattern, list or port.   |
 
@@ -95,7 +97,7 @@ add any: a guest whose key changed needs an explanation, not a new line.
 
 ## Testing
 
-`molecule/default/` runs the role offline against a stand-in `pct`: good guests,
+`molecule/default/` runs the role offline against a stand-in `pct` and `qm`: good guests,
 stopped, unknown and keyless ones, hostile answers, and inputs that must be
 refused before anything runs. `tests/unit/test_ssh_ed25519_host_key.py` tests the
 filter that reads the answer.

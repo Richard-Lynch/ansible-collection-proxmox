@@ -1,5 +1,5 @@
-# Offline: runs the REAL role on localhost against a stand-in pct (files/pct). Not covered: a real
-# `pct exec`, which needs a node.
+# Offline: runs the REAL role on localhost against stand-ins for pct and qm (files/). Not covered: a
+# real `pct exec` or `qm guest exec`, which need a node.
 ---
 dependency:
   name: galaxy

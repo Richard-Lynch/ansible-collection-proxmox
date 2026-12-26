@@ -31,18 +31,9 @@
   loop_control:
     label: "{{ item.id | int }}"
 
-- name: Refuse a VM
-  ansible.builtin.assert:
-    that: [item.type == 'lxc']
-    fail_msg: "{{ item.name }} ({{ item.id }}) is a VM: this role reads containers only."
-    quiet: true
-  loop: "{{ proxmox_guest_host_keys_guests }}"
-  loop_control:
-    label: "{{ item.name }}"
-
 - name: Ask the node for each guest's status
   ansible.builtin.command:
-    argv: [pct, status, "{{ item.id | int }}"]
+    argv: ["{{ 'qm' if item.type == 'vm' else 'pct' }}", status, "{{ item.id | int }}"]
   loop: "{{ proxmox_guest_host_keys_guests }}"
   loop_control:
     label: "{{ item.name }}"
@@ -57,8 +48,8 @@
       - item.rc == 0
       - "item.stdout == 'status: running'"
     fail_msg: >-
-      {{ item.item.name }} ({{ item.item.id }}) is not a running container of this node:
-      {{ [item.stdout, item.stderr, item.msg] | map('default', '') | select | first | default('pct said nothing') }}
+      {{ item.item.name }} ({{ item.item.id }}) is not a running {{ 'VM' if item.item.type == 'vm' else 'container' }} of this node:
+      {{ [item.stdout, item.stderr, item.msg] | map('default', '') | select | first | default('it said nothing') }}
     quiet: true
   loop: "{{ _proxmox_guest_host_keys_status.results }}"
   loop_control:
@@ -66,13 +57,19 @@
 
 # The guest may ignore SIGTERM, so `-k`. It may also leave a process behind that keeps the pipe open
 # after pct is gone, so the reader has a limit of its own. `setsid`: no terminal of the node to open.
+# `qm` asks the VM's guest agent and prints its answer as JSON, also when the command failed inside.
 - name: Read each guest's public ed25519 host key
   ansible.builtin.shell:
     executable: /bin/bash
     cmd: >-
       set -o pipefail;
-      setsid -w timeout -k 5 30 pct exec {{ item.id | int }} -- cat /etc/ssh/ssh_host_ed25519_key.pub </dev/null 2>/dev/null
+      setsid -w timeout -k 5 30 {{ 'qm guest exec' if item.type == 'vm' else 'pct exec' }} {{ item.id | int }} -- cat /etc/ssh/ssh_host_ed25519_key.pub </dev/null 2>/dev/null
       | timeout -k 5 40 head -c 1000
+      {{ "| python3 -I -c '" ~ _said ~ "' 2>/dev/null" if item.type == 'vm' }}
+  vars:
+    _said: >-
+      import json, sys; said = json.load(sys.stdin);
+      sys.exit(1) if said["exitcode"] != 0 else sys.stdout.write(said["out-data"])
   loop: "{{ proxmox_guest_host_keys_guests }}"
   loop_control:
     label: "{{ item.name }}"

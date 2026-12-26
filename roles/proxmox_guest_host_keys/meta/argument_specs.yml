@@ -11,8 +11,9 @@ argument_specs:
   main:
     short_description: Read guests' SSH host keys through their Proxmox node
     description:
-      - Reads the public ed25519 host key of each guest with `pct exec` on the node it runs
-      - on, so nobody has to trust the network for it. Changes nothing on the node or in a guest.
+      - Reads the public ed25519 host key of each guest through the node it runs on, with
+      - '`pct exec` or, for a VM, its guest agent (`qm guest exec`), so nobody has to trust the'
+      - network for it. Changes nothing on the node or in a guest.
       - Sets the fact proxmox_guest_host_keys_result, one item per guest, with its
       - fingerprint and its known_hosts lines.
     version_added: '1.4'
@@ -32,7 +33,7 @@ argument_specs:
             required: true
           type:
             description:
-              - What the guest is. Only lxc can be read; the role refuses a vm.
+              - What the guest is. A vm needs a running QEMU guest agent.
             type: str
             required: true
             choices:

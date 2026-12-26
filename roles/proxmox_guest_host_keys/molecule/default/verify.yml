@@ -25,6 +25,7 @@
         proxmox_guest_host_keys_guests:
           - {id: 101, type: lxc, name: guest-a, addresses: [192.0.2.11, guest-a.example]}
           - {id: 102, type: lxc, name: guest-b, addresses: ["2001:db8::12"]}
+          - {id: 201, type: vm, name: guest-c, addresses: [192.0.2.21]}
 
     - name: Read what was asked of the node
       ansible.builtin.slurp:
@@ -41,8 +42,10 @@
         _asked:
           - status 101
           - status 102
+          - qm status 201
           - exec 101 -- cat /etc/ssh/ssh_host_ed25519_key.pub
           - exec 102 -- cat /etc/ssh/ssh_host_ed25519_key.pub
+          - qm guest exec 201 -- cat /etc/ssh/ssh_host_ed25519_key.pub
         _wanted:
           - id: 101
             name: guest-a
@@ -52,6 +55,10 @@
             name: guest-b
             fingerprint: "{{ _other_fingerprint }}"
             known_hosts: ["2001:db8::12 {{ _other_key }}"]
+          - id: 201
+            name: guest-c
+            fingerprint: "{{ _fingerprint }}"
+            known_hosts: ["192.0.2.21 {{ _key }}"]
 
     - name: Every bad guest is refused, by name
       ansible.builtin.include_tasks: refused.yml
@@ -67,7 +74,16 @@
         - {id: 110, why: "guest-x (110) gave no single ed25519 public key for /etc/ssh/ssh_host_ed25519_key.pub (exit 137)"}
         - {id: 111, why: "guest-x (111) gave no single ed25519 public key for /etc/ssh/ssh_host_ed25519_key.pub (exit 124)"}
         - {id: 112, why: "guest-x (112) gave no single ed25519 public key for /etc/ssh/ssh_host_ed25519_key.pub (exit unknown)"}
-        - {id: 101, type: vm, why: "guest-x (101) is a VM", before: true}
+        - {id: 202, type: vm, why: "guest-x (202) is not a running VM of this node: status: stopped"}
+        - {id: 101, type: vm, why: "guest-x (101) is not a running VM of this node: Configuration file"}
+        - {id: 201, why: "guest-x (201) is not a running container of this node: Configuration file"}
+        - {id: 203, type: vm, why: "guest-x (203) gave no single ed25519 public key"} # no agent
+        - {id: 204, type: vm, why: "guest-x (204) gave no single ed25519 public key"}
+        - {id: 205, type: vm, why: "guest-x (205) gave no single ed25519 public key"}
+        - {id: 206, type: vm, why: "guest-x (206) gave no single ed25519 public key"}
+        - {id: 207, type: vm, why: "guest-x (207) gave no single ed25519 public key"}
+        - {id: 208, type: vm, why: "guest-x (208) gave no single ed25519 public key"}
+        - {id: 209, type: vm, why: "guest-x (209) gave no single ed25519 public key for /etc/ssh/ssh_host_ed25519_key.pub (exit 137)"}
         - {id: 101, type: jail, why: "value of type must be one of", before: true}
         - {id: "101; id", why: "unable to convert to int", before: true}
         - {id: 99, why: "the id must be 100 or more", before: true}
