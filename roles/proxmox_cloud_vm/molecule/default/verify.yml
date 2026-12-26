@@ -12,6 +12,7 @@
         - "{{ render_root }}/gate-outcome.json"
         - "{{ render_root }}/plan-good.json"
         - "{{ render_root }}/plan-nostartup.json"
+        - "{{ render_root }}/plan-fixed.json"
       register: _r
 
     - name: Parse them
@@ -19,12 +20,13 @@
         gates: "{{ _r.results[0].content | b64decode | from_json }}"
         good: "{{ _r.results[1].content | b64decode | from_json }}"
         nostart: "{{ _r.results[2].content | b64decode | from_json }}"
+        fixed: "{{ _r.results[3].content | b64decode | from_json }}"
 
     - name: ASSERT — every bad input was refused by a gate
       ansible.builtin.assert:
         that:
           - gates.survivors | length == 0
-          - gates.refused | sort == ['balloon-above-ceiling', 'image-dir-shell', 'image-http', 'image-moving-alias', 'image-short-sum', 'private-key'] | sort
+          - gates.refused | sort == ['address-more-options', 'address-no-gateway', 'address-no-prefix', 'address-out-of-range', 'gateway-alone', 'gateway-newline', 'name-server-name', 'balloon-above-ceiling', 'image-dir-shell', 'image-http', 'image-moving-alias', 'image-short-sum', 'private-key'] | sort
         fail_msg: "refused={{ gates.refused }} LET THROUGH={{ gates.survivors }}: a gate that has never been shown to fire."
         quiet: true
 
@@ -71,4 +73,13 @@
           - "'--startup' not in nostart.argv"
           - "'startup' not in nostart.desired"
           - nostart.argv[nostart.argv.index('--balloon') + 1] == '0'
+        quiet: true
+
+    - name: ASSERT — DHCP unless an address is given, and then that address, its gateway and the name servers
+      ansible.builtin.assert:
+        that:
+          - good.argv[good.argv.index('--ipconfig0') + 1] == 'ip=dhcp'
+          - "'--nameserver' not in good.argv"
+          - fixed.argv[fixed.argv.index('--ipconfig0') + 1] == 'ip=192.0.2.10/24,gw=192.0.2.1'
+          - fixed.argv[fixed.argv.index('--nameserver') + 1] == '192.0.2.2 192.0.2.3'
         quiet: true

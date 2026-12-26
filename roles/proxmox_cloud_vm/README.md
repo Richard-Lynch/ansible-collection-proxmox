@@ -41,8 +41,9 @@ not hand-edited). Required: `proxmox_cloud_vm_node`, `_vmid`, `_name`, `_cores`,
   stores it URL-encoded, and a comparison that is always unequal would make every run `changed`).
 * **Moving a NIC to another VLAN.** The read-back asserts the VLAN and fails if an existing VM
   differs; it does not rewrite a live VM's network.
-* **A DHCP reservation.** The VM takes a lease; reserve its address in your DHCP server first if it
-  must not move.
+* **A DHCP reservation.** Without `proxmox_cloud_vm_address` the VM takes a lease; reserve its address in
+  your DHCP server first if it must not move. With a fixed address, choose one outside the DHCP pool: the
+  role does not look whether another machine has it.
 
 ## Tests
 
