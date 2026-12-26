@@ -18,7 +18,7 @@
     state: present
   register: proxmox_template_lxc__download_result
 
-- name: Verify template {{ proxmox_template_lxc_name }} is available
+- name: "Verify the template is available: {{ proxmox_template_lxc_name }}"
   ansible.builtin.command: >
     pvesm list {{ proxmox_template_lxc_storage }} --content vztmpl
   register: proxmox_template_lxc__verify_result

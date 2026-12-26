@@ -26,7 +26,7 @@ OPTIONS_STORAGE = ["local", "local-lvm"]
 
 ARGSPEC_DEPLOYMENT_PROXMOX_VM_TEMPLATE = OptionSpec(
     description="Which VM template do you want to use?",
-    type="str",  # TODO this could maybe be constrainted to the list of actual templates with choices?
+    type="str",  # TODO this could maybe be constrained to the list of actual templates with choices?
     required=True,
 )
 

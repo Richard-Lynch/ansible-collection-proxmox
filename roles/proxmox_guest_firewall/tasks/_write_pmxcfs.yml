@@ -13,7 +13,7 @@
 # Idempotent by comparison, not by a flag: when the bytes already match, the temp file is
 # discarded and the task reports ok. A rename is atomic on pmxcfs, so pve-firewall (which
 # recompiles every 10 s) never reads a half-written cluster.fw.
-- name: "Write {{ _pgf_write_path }} (temp file + rename, as Proxmox does)"
+- name: "Write by temp file + rename, as Proxmox does: {{ _pgf_write_path }}"
   ansible.builtin.shell:
     cmd: |
       set -eu
@@ -37,7 +37,7 @@
     or (_pgf_write.stdout_lines | default([])) not in [['WRITTEN'], ['UNCHANGED']]
 
 # The read-back is the guard: a write that "succeeded" but left other bytes behind fails here.
-- name: "Read {{ _pgf_write_path }} back"
+- name: "Read back {{ _pgf_write_path }}"
   ansible.builtin.stat:
     path: "{{ _pgf_write_path }}"
     get_checksum: true
@@ -45,7 +45,7 @@
   register: _pgf_write_stat
   when: _pgf_write is not skipped
 
-- name: "HARD GATE - {{ _pgf_write_path }} holds exactly the rendered content"
+- name: "HARD GATE - the rendered content is exactly what is in {{ _pgf_write_path }}"
   ansible.builtin.assert:
     that:
       - _pgf_write_stat.stat.exists
