@@ -5,6 +5,10 @@
 # in time and size, its stderr is dropped, and only one well-formed key is taken from it.
 # A known_hosts line is the caller's address and that key.
 
+- name: Forget the result of an earlier call
+  ansible.builtin.set_fact:
+    proxmox_guest_host_keys_result: []
+
 - name: Resolve declared options over their generated defaults
   ansible.builtin.include_tasks: _resolve_defaults.yml
 
@@ -18,10 +22,10 @@
       - item.name is match('[A-Za-z0-9][A-Za-z0-9._-]*\\Z')
       - item.addresses is not string
       - item.addresses | length > 0
-      - item.addresses | reject('match', '[a-z0-9:][a-z0-9.:-]*\\Z') | length == 0
+      - item.addresses | reject('match', '([a-z0-9][a-z0-9.-]*|[0-9a-f]*:[0-9a-f]*:[0-9a-f:.]*)\\Z') | length == 0
     fail_msg: >-
       Guest {{ item | to_json }}: the id must be 100 or more, the name letters, digits, '.', '_' and '-',
-      and addresses a list of lower-case addresses or host names.
+      and addresses a list of lower-case addresses or host names, without a port.
     quiet: true
   loop: "{{ proxmox_guest_host_keys_guests }}"
   loop_control:

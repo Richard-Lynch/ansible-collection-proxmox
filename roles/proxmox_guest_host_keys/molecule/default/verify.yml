@@ -8,6 +8,8 @@
     _scratch: /tmp/molecule-proxmox-guest-host-keys
     _key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGU0NAD8uPRmnkKPlzIpSnHSCs9KE05Uxwca1+8Sz/FC
     _fingerprint: SHA256:nqqOF24KQwB1xQwj3ergj5GeAw9OqR66BDzYY4XWo60
+    _other_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKTku8V+EmGaaFqV3N+yxTQo+Olm7UWkpIusmwAc/K3L
+    _other_fingerprint: SHA256:Mn1y6Uyhi+FroGM0hza9pCXEs2hFsw2fdXVb5V7NgRw
   tasks:
     - name: Forget the calls so far
       ansible.builtin.file:
@@ -48,8 +50,8 @@
             known_hosts: ["192.0.2.11 {{ _key }}", "guest-a.example {{ _key }}"]
           - id: 102
             name: guest-b
-            fingerprint: "{{ _fingerprint }}"
-            known_hosts: ["2001:db8::12 {{ _key }}"]
+            fingerprint: "{{ _other_fingerprint }}"
+            known_hosts: ["2001:db8::12 {{ _other_key }}"]
 
     - name: Every bad guest is refused, by name
       ansible.builtin.include_tasks: refused.yml
@@ -60,7 +62,7 @@
         - {id: 105, why: "guest-x (105) gave no single ed25519 public key"}
         - {id: 106, why: "guest-x (106) gave no single ed25519 public key"}
         - {id: 107, why: "guest-x (107) gave no single ed25519 public key"}
-        - {id: 108, why: "guest-x (108) gave no single ed25519 public key"}
+        - {id: 108, why: "guest-x (108) gave no single ed25519 public key for /etc/ssh/ssh_host_ed25519_key.pub (exit 141)"} # cut at 1000 bytes
         - {id: 109, why: "guest-x (109) gave no single ed25519 public key"}
         - {id: 110, why: "guest-x (110) gave no single ed25519 public key for /etc/ssh/ssh_host_ed25519_key.pub (exit 137)"}
         - {id: 111, why: "guest-x (111) gave no single ed25519 public key for /etc/ssh/ssh_host_ed25519_key.pub (exit 124)"}
@@ -75,6 +77,8 @@
         - {id: 101, addresses: "192.0.2.11", why: "and addresses a list", before: true}
         - {id: 101, addresses: ["192.0.2.11\n"], why: "and addresses a list", before: true}
         - {id: 101, addresses: ["192.0.2.11,*"], why: "and addresses a list", before: true}
+        - {id: 101, addresses: ["guest-x.example:2222"], why: "and addresses a list", before: true}
+        - {id: 101, addresses: ["192.0.2.11:2222"], why: "and addresses a list", before: true}
         - {id: 101, addresses: ["@revoked"], why: "and addresses a list", before: true}
       loop_control:
         loop_var: _case

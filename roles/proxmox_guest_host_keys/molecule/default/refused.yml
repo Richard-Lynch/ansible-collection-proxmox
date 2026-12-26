@@ -8,6 +8,10 @@
         path: "{{ _scratch }}/calls"
         state: absent
 
+    - name: Leave a result, as an earlier call does
+      ansible.builtin.set_fact:
+        proxmox_guest_host_keys_result: [earlier]
+
     - name: Run the role
       ansible.builtin.include_role:
         name: proxmox_guest_host_keys
@@ -35,6 +39,8 @@
           - "'ssh-ed25519 AAAA' not in (ansible_failed_result | to_json)"
           - "'cert-authority' not in (ansible_failed_result | to_json)"
           - "'ssh-rsa' not in (ansible_failed_result | to_json)"
+          # Ansible checks the argument spec before the role can clear anything.
+          - proxmox_guest_host_keys_result == [] or ansible_failed_result.argument_errors is defined
           - not (_case.before | default(false)) or not _asked_before.stat.exists
         fail_msg: "{{ ansible_failed_result | to_json }}"
 
