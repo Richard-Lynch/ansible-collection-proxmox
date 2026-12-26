@@ -15,3 +15,4 @@ proxmox_template_lxc
 proxmox_vzdump
 vm_homeassistant
 vm_truenas
+proxmox_guest_host_keys

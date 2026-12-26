@@ -1,0 +1,53 @@
+---
+# AUTO-GENERATED argument spec — DO NOT EDIT.
+#
+# Source of truth: roles/proxmox_guest_host_keys/meta/argument_specs.py
+# Regenerate:      venv/bin/python tools/argspec/cli.py x generate proxmox_guest_host_keys
+#
+# Edits here are silently overwritten on the next generation. To change a value or its
+# documentation, change the OptionSpec in the source file above — descriptions there
+# are emitted as the comments in this file.
+argument_specs:
+  main:
+    short_description: Read guests' SSH host keys through their Proxmox node
+    description:
+      - Reads the public ed25519 host key of each guest with `pct exec` on the node it runs
+      - on, so nobody has to trust the network for it. Changes nothing on the node or in a guest.
+      - Sets the fact proxmox_guest_host_keys_result, one item per guest, with its
+      - fingerprint and its known_hosts lines.
+    version_added: '1.4'
+    author: Collection maintainers
+    options:
+      proxmox_guest_host_keys_guests:
+        description:
+          - The guests, all on the node the role runs on.
+        type: list
+        required: true
+        elements: dict
+        options:
+          id:
+            description:
+              - The guest's Proxmox VE id.
+            type: int
+            required: true
+          type:
+            description:
+              - What the guest is. Only lxc can be read; the role refuses a vm.
+            type: str
+            required: true
+            choices:
+              - lxc
+              - vm
+          name:
+            description:
+              - 'What to call the guest in messages and in the result: letters,'
+              - digits, dots, dashes and underscores.
+            type: str
+            required: true
+          addresses:
+            description:
+              - The addresses or host names ssh reaches the guest by, in lower case.
+              - Each gets a known_hosts line.
+            type: list
+            required: true
+            elements: str

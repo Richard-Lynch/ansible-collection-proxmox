@@ -1,0 +1,17 @@
+---
+# GENERATED from roles/proxmox_guest_host_keys/meta/argument_specs.py — DO NOT EDIT.
+# Regenerate with: venv/bin/python tools/argspec/cli.py x generate proxmox_guest_host_keys
+#
+# These are the constraints Ansible's role-argspec validator CANNOT enforce. It handles
+# type/required/choices/no_log, but has no numeric-range, length or pattern checking, so
+# without this file those declarations would be decorative.
+#
+# Include from the role's entrypoints:  - ansible.builtin.include_tasks: _argspec_guards.yml
+
+- name: "GUARD (generated) — proxmox_guest_host_keys_guests must be at least 1 long"
+  ansible.builtin.assert:
+    that:
+      - "proxmox_guest_host_keys_guests | default('') | length >= 1"
+    fail_msg: "proxmox_guest_host_keys_guests violates a constraint declared in meta/argument_specs.py: must be at least 1 long. Got: {{ proxmox_guest_host_keys_guests | default('(unset)') }}"
+    quiet: true
+  when: proxmox_guest_host_keys_guests is defined

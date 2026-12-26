@@ -1,0 +1,86 @@
+---
+- name: Verify what the role returns
+  hosts: localhost
+  gather_facts: false
+  environment:
+    PATH: "{{ _scratch }}/bin:{{ lookup('ansible.builtin.env', 'PATH') }}"
+  vars:
+    _scratch: /tmp/molecule-proxmox-guest-host-keys
+    _key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGU0NAD8uPRmnkKPlzIpSnHSCs9KE05Uxwca1+8Sz/FC
+    _fingerprint: SHA256:nqqOF24KQwB1xQwj3ergj5GeAw9OqR66BDzYY4XWo60
+  tasks:
+    - name: Forget the calls so far
+      ansible.builtin.file:
+        path: "{{ _scratch }}/calls"
+        state: absent
+
+    - name: Run the role as check mode does
+      ansible.builtin.include_role:
+        name: proxmox_guest_host_keys
+        apply:
+          check_mode: true
+      vars:
+        proxmox_guest_host_keys_guests:
+          - {id: 101, type: lxc, name: guest-a, addresses: [192.0.2.11, guest-a.example]}
+          - {id: 102, type: lxc, name: guest-b, addresses: ["2001:db8::12"]}
+
+    - name: Read what was asked of the node
+      ansible.builtin.slurp:
+        src: "{{ _scratch }}/calls"
+      register: _calls
+
+    - name: The keys, the fingerprints, and nothing asked but the status and the public key
+      ansible.builtin.assert:
+        that:
+          - proxmox_guest_host_keys_result == _wanted
+          - (_calls.content | b64decode).splitlines() == _asked
+        fail_msg: "{{ proxmox_guest_host_keys_result }} {{ _calls.content | b64decode }}"
+      vars:
+        _asked:
+          - status 101
+          - status 102
+          - exec 101 -- cat /etc/ssh/ssh_host_ed25519_key.pub
+          - exec 102 -- cat /etc/ssh/ssh_host_ed25519_key.pub
+        _wanted:
+          - id: 101
+            name: guest-a
+            fingerprint: "{{ _fingerprint }}"
+            known_hosts: ["192.0.2.11 {{ _key }}", "guest-a.example {{ _key }}"]
+          - id: 102
+            name: guest-b
+            fingerprint: "{{ _fingerprint }}"
+            known_hosts: ["2001:db8::12 {{ _key }}"]
+
+    - name: Every bad guest is refused, by name
+      ansible.builtin.include_tasks: refused.yml
+      loop:
+        - {id: 103, why: "guest-x (103) is not a running container of this node: status: stopped"}
+        - {id: 199, why: "guest-x (199) is not a running container of this node: Configuration file"}
+        - {id: 104, why: "guest-x (104) gave no single ed25519 public key"}
+        - {id: 105, why: "guest-x (105) gave no single ed25519 public key"}
+        - {id: 106, why: "guest-x (106) gave no single ed25519 public key"}
+        - {id: 107, why: "guest-x (107) gave no single ed25519 public key"}
+        - {id: 108, why: "guest-x (108) gave no single ed25519 public key"}
+        - {id: 109, why: "guest-x (109) gave no single ed25519 public key"}
+        - {id: 110, why: "guest-x (110) gave no single ed25519 public key for /etc/ssh/ssh_host_ed25519_key.pub (exit 137)"}
+        - {id: 111, why: "guest-x (111) gave no single ed25519 public key for /etc/ssh/ssh_host_ed25519_key.pub (exit 124)"}
+        - {id: 112, why: "guest-x (112) gave no single ed25519 public key for /etc/ssh/ssh_host_ed25519_key.pub (exit unknown)"}
+        - {id: 101, type: vm, why: "guest-x (101) is a VM", before: true}
+        - {id: 101, type: jail, why: "value of type must be one of", before: true}
+        - {id: "101; id", why: "unable to convert to int", before: true}
+        - {id: 99, why: "the id must be 100 or more", before: true}
+        - {id: 101, name: "x\n192.0.2.99 y", why: "the name letters", before: true}
+        - {id: 101, name: "$(id)", why: "the name letters", before: true}
+        - {id: 101, addresses: [], why: "and addresses a list", before: true}
+        - {id: 101, addresses: "192.0.2.11", why: "and addresses a list", before: true}
+        - {id: 101, addresses: ["192.0.2.11\n"], why: "and addresses a list", before: true}
+        - {id: 101, addresses: ["192.0.2.11,*"], why: "and addresses a list", before: true}
+        - {id: 101, addresses: ["@revoked"], why: "and addresses a list", before: true}
+      loop_control:
+        loop_var: _case
+        label: "{{ _case.why }}"
+
+    - name: Clean up
+      ansible.builtin.file:
+        path: "{{ _scratch }}"
+        state: absent

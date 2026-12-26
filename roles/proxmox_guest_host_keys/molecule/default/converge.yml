@@ -1,0 +1,29 @@
+# Two good guests. Molecule's idempotence step runs this again and fails if anything is `changed`.
+---
+- name: Converge
+  hosts: localhost
+  gather_facts: false
+  environment:
+    PATH: "{{ _scratch }}/bin:{{ lookup('ansible.builtin.env', 'PATH') }}"
+  vars:
+    _scratch: /tmp/molecule-proxmox-guest-host-keys
+  tasks:
+    - name: Create the scratch directory (verify.yml removes it)
+      ansible.builtin.file:
+        path: "{{ _scratch }}/bin"
+        state: directory
+        mode: "0755"
+
+    - name: Install the stand-in pct
+      ansible.builtin.copy:
+        src: pct
+        dest: "{{ _scratch }}/bin/pct"
+        mode: "0755"
+
+    - name: Read two guests, one of them with two addresses
+      ansible.builtin.include_role:
+        name: proxmox_guest_host_keys
+      vars:
+        proxmox_guest_host_keys_guests:
+          - {id: 101, type: lxc, name: guest-a, addresses: [192.0.2.11, guest-a.example]}
+          - {id: 102, type: lxc, name: guest-b, addresses: ["2001:db8::12"]}
