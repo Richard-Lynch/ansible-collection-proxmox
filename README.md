@@ -20,7 +20,7 @@ Roles for running Proxmox VE nodes: LXC and VM guests from templates or cloud im
 | `proxmox_cloud_vm` | Create or converge one cloud-init Proxmox VM from a checksummed image |
 | `proxmox_gpu_passthrough` | Free a GPU from vfio-pci on a Proxmox host so the host driver can bind it |
 | `proxmox_guest_firewall` | Report, preview or apply the Proxmox firewall for a set of guests |
-| `proxmox_guest_host_keys` | Read containers' public SSH host keys through their node, as fingerprints and `known_hosts` lines |
+| `proxmox_guest_host_keys` | Read containers' and VMs' public SSH host keys through their node, as fingerprints and `known_hosts` lines |
 | `proxmox_iso_download` | Download an ISO or disk image from a URL into a Proxmox VE node's local ISO directory, re- downloading when the local copy is older than a set number of days, and set its path and storage volume as facts. |
 | `proxmox_kernel_install` | Install an additional Proxmox kernel series alongside the running one |
 | `proxmox_lxc_docker_fix` | Let Docker run in an unprivileged LXC on PVE 8.x (AppArmor workaround) |
@@ -59,8 +59,7 @@ CI, the disclosure gate and releases are the Ansible stack of
 [template-core](https://github.com/Richard-Lynch/template-core)
 ([docs/template/ansible.md](docs/template/ansible.md)). A release is a merged pull
 request that bumps `version` in `galaxy.yml` and adds the matching
-`CHANGELOG.md` section. `export.manifest` lists every tracked path; update it in
-the same commit as any file added or removed.
+`CHANGELOG.md` section.
 
 ## Licence
 
