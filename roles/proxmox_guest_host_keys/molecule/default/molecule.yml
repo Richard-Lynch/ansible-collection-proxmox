@@ -1,0 +1,24 @@
+# Offline: runs the REAL role on localhost against a stand-in pct (files/pct). Not covered: a real
+# `pct exec`, which needs a node.
+---
+dependency:
+  name: galaxy
+driver:
+  name: default
+platforms:
+  - name: localhost
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_ROLES_PATH: "${MOLECULE_PROJECT_DIRECTORY}/../"
+  inventory:
+    host_vars:
+      localhost:
+        ansible_connection: local
+  playbooks:
+    converge: converge.yml
+    verify: verify.yml
+verifier:
+  name: ansible
+scenario:
+  test_sequence: [syntax, converge, idempotence, verify]

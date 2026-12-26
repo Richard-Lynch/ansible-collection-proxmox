@@ -1,0 +1,44 @@
+---
+# One bad guest after a good one: the role must fail for the reason in _case.why, and where the input
+# itself is wrong (_case.before) without asking the node anything.
+- name: "Refused: {{ _case.why }}"
+  block:
+    - name: Forget the calls so far
+      ansible.builtin.file:
+        path: "{{ _scratch }}/calls"
+        state: absent
+
+    - name: Run the role
+      ansible.builtin.include_role:
+        name: proxmox_guest_host_keys
+      vars:
+        proxmox_guest_host_keys_guests:
+          - {id: 102, type: lxc, name: guest-b, addresses: ["2001:db8::12"]}
+          - id: "{{ _case.id }}"
+            type: "{{ _case.type | default('lxc') }}"
+            name: "{{ _case.name | default('guest-x') }}"
+            addresses: "{{ _case.addresses | default(['192.0.2.13']) }}"
+
+    - name: The role went through
+      ansible.builtin.set_fact:
+        _accepted: true
+  rescue:
+    - name: Look for calls
+      ansible.builtin.stat:
+        path: "{{ _scratch }}/calls"
+      register: _asked_before
+
+    - name: It failed for the expected reason, and shows nothing of what the guest answered
+      ansible.builtin.assert:
+        that:
+          - _case.why in (ansible_failed_result | to_json | from_json | string | regex_replace('\\s+', ' '))
+          - "'ssh-ed25519 AAAA' not in (ansible_failed_result | to_json)"
+          - "'cert-authority' not in (ansible_failed_result | to_json)"
+          - "'ssh-rsa' not in (ansible_failed_result | to_json)"
+          - not (_case.before | default(false)) or not _asked_before.stat.exists
+        fail_msg: "{{ ansible_failed_result | to_json }}"
+
+- name: It was refused
+  ansible.builtin.assert:
+    that: [_accepted is not defined]
+    fail_msg: "the role accepted {{ _case }}"

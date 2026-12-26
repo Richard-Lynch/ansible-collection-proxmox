@@ -28,7 +28,7 @@ below are generated: `make docs-index` rewrites them, and `make lint` fails whil
 - [`logs/`](logs/PURPOSE.md): Agent session output, run logs and scratch files for this checkout.
 - [`make/`](make/PURPOSE.md): The make bridge every repo includes, so `make <target>` works the same on the host and in the devcontainer.
 - [`meta/`](meta/PURPOSE.md): The collection's runtime metadata - the ansible-core versions it supports.
-- [`plugins/`](plugins/PURPOSE.md): The collection's plugins - filters for LXC config drift and picking a Proxmox node's address.
+- [`plugins/`](plugins/PURPOSE.md): The collection's plugins - filters for LXC config drift, picking a guest's address and reading an SSH host key.
 - [`roles/`](roles/PURPOSE.md): The collection's roles, one directory each.
 - [`tests/`](tests/PURPOSE.md): The collection's unit tests, run by ansible-test.
 - [`tools/`](tools/PURPOSE.md): The host bootstrap (dev.py), the one piece of behaviour copied into every repo.

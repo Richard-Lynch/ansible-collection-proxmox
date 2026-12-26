@@ -1,0 +1,111 @@
+---
+# proxmox_guest_host_keys: read guests' public SSH host keys through their Proxmox node.
+#
+# Read-only, so every command also runs in check mode. A guest's answer is untrusted: it is cut off
+# in time and size, its stderr is dropped, and only one well-formed key is taken from it.
+# A known_hosts line is the caller's address and that key.
+
+- name: Resolve declared options over their generated defaults
+  ansible.builtin.include_tasks: _resolve_defaults.yml
+
+- name: Check the constraints the argument spec cannot enforce
+  ansible.builtin.include_tasks: _argspec_guards.yml
+
+- name: Check every guest's id, name and addresses before anything runs
+  ansible.builtin.assert:
+    that:
+      - item.id | int >= 100
+      - item.name is match('[A-Za-z0-9][A-Za-z0-9._-]*\\Z')
+      - item.addresses is not string
+      - item.addresses | length > 0
+      - item.addresses | reject('match', '[a-z0-9:][a-z0-9.:-]*\\Z') | length == 0
+    fail_msg: >-
+      Guest {{ item | to_json }}: the id must be 100 or more, the name letters, digits, '.', '_' and '-',
+      and addresses a list of lower-case addresses or host names.
+    quiet: true
+  loop: "{{ proxmox_guest_host_keys_guests }}"
+  loop_control:
+    label: "{{ item.id | int }}"
+
+- name: Refuse a VM
+  ansible.builtin.assert:
+    that: [item.type == 'lxc']
+    fail_msg: "{{ item.name }} ({{ item.id }}) is a VM: this role reads containers only."
+    quiet: true
+  loop: "{{ proxmox_guest_host_keys_guests }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Ask the node for each guest's status
+  ansible.builtin.command:
+    argv: [pct, status, "{{ item.id | int }}"]
+  loop: "{{ proxmox_guest_host_keys_guests }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: _proxmox_guest_host_keys_status
+  changed_when: false
+  failed_when: false # the next task fails, and names the guest
+  check_mode: false
+
+- name: Fail for a guest that is unknown here or not running
+  ansible.builtin.assert:
+    that:
+      - item.rc == 0
+      - "item.stdout == 'status: running'"
+    fail_msg: >-
+      {{ item.item.name }} ({{ item.item.id }}) is not a running container of this node:
+      {{ [item.stdout, item.stderr, item.msg] | map('default', '') | select | first | default('pct said nothing') }}
+    quiet: true
+  loop: "{{ _proxmox_guest_host_keys_status.results }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+
+# The guest may ignore SIGTERM, so `-k`. It may also leave a process behind that keeps the pipe open
+# after pct is gone, so the reader has a limit of its own. `setsid`: no terminal of the node to open.
+- name: Read each guest's public ed25519 host key
+  ansible.builtin.shell:
+    executable: /bin/bash
+    cmd: >-
+      set -o pipefail;
+      setsid -w timeout -k 5 30 pct exec {{ item.id | int }} -- cat /etc/ssh/ssh_host_ed25519_key.pub </dev/null 2>/dev/null
+      | timeout -k 5 40 head -c 1000
+  loop: "{{ proxmox_guest_host_keys_guests }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: _proxmox_guest_host_keys_read
+  changed_when: false
+  failed_when: false # the next task fails, and names the guest
+  check_mode: false
+  no_log: true # not a secret, but the guest's own text
+
+# Loops over the guests and not over the answers: ansible prints the whole item of a failure.
+# An answer that is not UTF-8 has no rc: ansible refuses it.
+- name: Fail for a guest that did not answer with exactly one ed25519 key
+  ansible.builtin.assert:
+    that:
+      - _proxmox_guest_host_keys_read.results[_proxmox_guest_host_keys_index].rc | default(1) == 0
+      - _proxmox_guest_host_keys_read.results[_proxmox_guest_host_keys_index].stdout
+        | richard_lynch.proxmox.ssh_ed25519_host_key is not none
+    fail_msg: >-
+      {{ item.name }} ({{ item.id }}) gave no single ed25519 public key for /etc/ssh/ssh_host_ed25519_key.pub
+      (exit {{ _proxmox_guest_host_keys_read.results[_proxmox_guest_host_keys_index].rc | default('unknown') }}).
+    quiet: true
+  loop: "{{ proxmox_guest_host_keys_guests }}"
+  loop_control:
+    label: "{{ item.name }}"
+    index_var: _proxmox_guest_host_keys_index
+
+- name: Return each guest's fingerprint and known_hosts lines
+  ansible.builtin.set_fact:
+    proxmox_guest_host_keys_result: >-
+      {%- set result = [] -%}
+      {%- for read in _proxmox_guest_host_keys_read.results -%}
+      {%-   set host_key = read.stdout | richard_lynch.proxmox.ssh_ed25519_host_key -%}
+      {%-   set _ = result.append({
+              'id': read.item.id | int,
+              'name': read.item.name,
+              'fingerprint': host_key.fingerprint,
+              'known_hosts': read.item.addresses | map('regex_replace', '\Z', ' ' ~ host_key.key) | list,
+            }) -%}
+      {%- endfor -%}
+      {{ result }}
